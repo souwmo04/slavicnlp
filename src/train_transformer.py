@@ -175,6 +175,9 @@ def main():
     tok.save_pretrained(str(out / "model"))
     save_json(res, out / "results.json")
     save_json({"threshold": t, "max_len": a.max_len, "head": a.head}, out / "model" / "inference.json")
+    if (d / "debiaser.json").exists():  # predict.py re-applies the same debiasing to test data
+        import shutil
+        shutil.copy(d / "debiaser.json", out / "model" / "debiaser.json")
     # Keep probabilities for ensembling / error analysis.
     pd.DataFrame({"id": dv.id, "source": dv.source, "label": dv.label, "prob": p_dev}).to_csv(out / "dev_probs.csv", index=False)
     pd.DataFrame({"id": ev.id, "source": ev.source, "label": ev.label, "prob": p_ev}).to_csv(out / "eval_probs.csv", index=False)

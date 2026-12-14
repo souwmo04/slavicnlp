@@ -17,7 +17,39 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+
+
+# Harmonised cross-lingual intent taxonomy (Novelty 2): MIPD (pl) and MALINT (en) annotate the
+# creator's intention with different but overlapping schemes; we map both onto 6 shared intents.
+INTENTS = ["anti_science", "undermine_institutions", "undermine_intl_orgs_alliances",
+           "stereotypes_antagonisms", "change_political_views", "other_intent"]
+MIPD_INTENT_MAP = {
+    "NEGATING_SCIENTIFIC_FACTS": "anti_science",
+    "UNDERMINING_THE_CREDIBILITY_OF_PUBLIC_INSTITUTIONS": "undermine_institutions",
+    "CHALLENGING_AN_INTERNATIONAL_ORGANISATION": "undermine_intl_orgs_alliances",
+    "WEAKENING_INTERNATIONAL_ALLIANCES": "undermine_intl_orgs_alliances",
+    "PROMOTING_STEREOTYPES": "stereotypes_antagonisms",
+    "CHANGE_OF_ELECTION_BELIEFS": "change_political_views",
+    "UNDERMINING_INTERNATIONAL_COUNTRY_POSITION": "other_intent",
+    "RAISING_MORALE_OF_ONE_SIDE_OF_CONFLICT": "other_intent",
+    "CAUSE_PANIC": "other_intent",
+}
+MALINT_INTENT_MAP = {"PASV": "anti_science", "UCPI": "undermine_institutions",
+                     "UIOA": "undermine_intl_orgs_alliances", "PSSA": "stereotypes_antagonisms",
+                     "CPV": "change_political_views"}
+# MIPD-only manipulation techniques (auxiliary task; masked for English).
+MANIPS = ["REFERENCE_ERROR", "WHATABOUTISM", "STRAWMAN", "EMOTIONAL_CONTENT", "CHERRY_PICKING",
+          "FALSE_CAUSE", "MISLEADING_CLICKBAI", "ANECDOTE", "LEADING_QUESTIONS", "EXAGGERATION",
+          "QUOTE_MINING"]
+
+
+def harmonise(df: pd.DataFrame, mapping: dict) -> list:
+    out = np.zeros((len(df), len(INTENTS)), dtype=int)
+    for col, tgt in mapping.items():
+        out[:, INTENTS.index(tgt)] |= df[col].astype(bool).values
+    return out.tolist()
 
 
 def norm_key(t: str) -> str:
@@ -26,12 +58,17 @@ def norm_key(t: str) -> str:
 
 def load_mipd(raw: Path, split: str) -> pd.DataFrame:
     d = pd.read_csv(raw / "MIPD/data/disinformation" / f"{split}.csv")
+    it = pd.read_csv(raw / "MIPD/data/intention" / f"{split}.csv")
+    mn = pd.read_csv(raw / "MIPD/data/manipulation" / f"{split}.csv")
+    assert (it.article == d.article).all() and (mn.article == d.article).all(), "MIPD files not row-aligned"
     return pd.DataFrame({
         "id": [f"mipd_{split}_{i}" for i in range(len(d))],
         "text": d["article"].astype(str),
         "label": d["disinformation"].astype(int),
         "lang": "pl",
         "source": "MIPD",
+        "intent": harmonise(it, MIPD_INTENT_MAP),
+        "manip": mn[MANIPS].astype(int).values.tolist(),
     })
 
 
@@ -45,6 +82,8 @@ def load_malint(raw: Path, split: str) -> pd.DataFrame:
         "label": (d["label"] == "Disinformation").astype(int),
         "lang": "en",
         "source": "MALINT",
+        "intent": harmonise(d, MALINT_INTENT_MAP),
+        "manip": None,  # not annotated in MALINT
     })
 
 
@@ -56,6 +95,8 @@ def load_multidis(raw: Path) -> pd.DataFrame:
         "label": (d["label"] == "fake").astype(int),
         "lang": "en",
         "source": "MultiDis",
+        "intent": None,
+        "manip": None,
     })
 
 

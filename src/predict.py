@@ -36,23 +36,42 @@ def load_input(path: Path, id_col: str, text_col: str) -> pd.DataFrame:
     return pd.DataFrame({"documentID": df[id_col].astype(str), "text": df[text_col].astype(str)})
 
 
-def predict_transformer(model_dir: Path, texts, bs: int):
+def predict_transformer(model_dir: Path, texts, bs: int, use_fusion: bool):
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
     from train_transformer import encode_head_tail
 
     cfg = json.loads((model_dir / "inference.json").read_text())
-    tok = AutoTokenizer.from_pretrained(model_dir)
+    if (model_dir / "debiaser.json").exists():
+        from shortcuts import TextDebiaser
+        texts = TextDebiaser.load(model_dir / "debiaser.json").transform(texts)
+        print("applied training-time debiasing to test texts")
+    multitask = cfg.get("type") == "multitask"
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    model = AutoModelForSequenceClassification.from_pretrained(model_dir).to(dev).eval()
+    if multitask:
+        from train_multitask import MultiTaskModel
+        tok = AutoTokenizer.from_pretrained(model_dir / "encoder")
+        model = MultiTaskModel.load(model_dir)
+    else:
+        tok = AutoTokenizer.from_pretrained(model_dir)
+        model = AutoModelForSequenceClassification.from_pretrained(model_dir)
+    model = model.to(dev).eval()
     if dev == "cuda":
         model.half()
     ids = encode_head_tail(tok, texts, cfg["max_len"], cfg["head"])
-    probs = []
+    probs, intents = [], []
     with torch.no_grad():
         for i in range(0, len(ids), bs):
             batch = tok.pad({"input_ids": ids[i:i + bs]}, return_tensors="pt").to(dev)
-            probs.append(torch.softmax(model(**batch).logits.float(), -1)[:, 1].cpu().numpy())
-    return np.concatenate(probs), cfg["threshold"]
+            o = model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"])
+            logits = o["logits"] if multitask else o.logits
+            probs.append(torch.softmax(logits.float(), -1)[:, 1].cpu().numpy())
+            if multitask:
+                intents.append(o["intent_logits"].float().cpu().numpy())
+    prob = np.concatenate(probs)
+    if multitask and use_fusion:
+        from train_multitask import fuse
+        return fuse(prob, np.concatenate(intents), cfg["alpha"]), cfg["threshold_fusion"]
+    return prob, cfg["threshold"]
 
 
 def predict_tfidf(pkl: Path, texts):
@@ -70,11 +89,13 @@ def main():
     ap.add_argument("--text_col", default="text")
     ap.add_argument("--threshold", type=float, default=None, help="override the dev-tuned threshold")
     ap.add_argument("--bs", type=int, default=16)
+    ap.add_argument("--fusion", action="store_true", help="multitask models: use intent-consistency fusion")
     a = ap.parse_args()
 
     df = load_input(Path(a.input), a.id_col, a.text_col)
     m = Path(a.model)
-    prob, t = predict_tfidf(m, df.text) if m.suffix == ".pkl" else predict_transformer(m, list(df.text), a.bs)
+    prob, t = (predict_tfidf(m, df.text) if m.suffix == ".pkl"
+               else predict_transformer(m, list(df.text), a.bs, a.fusion))
     t = a.threshold if a.threshold is not None else t
     df["disinformation_flag"] = (prob >= t).astype(int)
 
