@@ -24,6 +24,7 @@ surprise languages, because the official test set contains one.
 ## Findings after R1-R4 (15 Dec, single seed)
 - Debiasing costs ~2 F1 in-domain but gains ~2 on unseen-domain MultiDis: evidence the removed cues are outlet shortcuts.
 - Manipulation auxiliary head is the best C2 variant (0.912); the intent head hurts English. Next: lower λ_intent and check seeds before claiming.
+- Translate-train (R5a/R5b) closes about a third of that gap: +3.4-4.0 F1 on sk/ru, < 1 F1 change in-language. R6 (large) uses it.
 - The biggest open gap is cross-lingual: ~10-13 F1 lost on sk/ru. Translate-train (step 5) is now the top accuracy priority, since the test set has a surprise Slavic language.
 
 ## Accuracy roadmap (ordered by expected gain per GPU hour)

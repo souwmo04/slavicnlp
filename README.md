@@ -58,6 +58,8 @@ The decision threshold is tuned on dev and saved with the model; `--threshold` o
 | R3 IMTL (intent+manip), debiased | 0.890 | 0.905 | 0.854 | 0.875 |
 | R4a IMTL intent only, debiased | 0.900 | 0.909 | 0.875 | 0.895 |
 | R4b IMTL manip only, debiased | 0.912 | 0.917 | 0.892 | 0.917 |
+| R5a XLM-R base, debiased + translate-train | 0.904 | 0.914 | 0.870 | 0.904 |
+| R5b IMTL manip, debiased + translate-train | 0.903 | 0.908 | 0.890 | 0.901 |
 
 Single seed (42); thresholds tuned on dev and frozen. Full numbers: `results/runs.json`
 (rebuild with `python src/collect_results.py`).
@@ -70,9 +72,14 @@ Single seed (42); thresholds tuned on dev and frozen. Full numbers: `results/run
 | R2 debiased | 0.809 | 0.774 |
 | R3 IMTL | 0.809 | 0.747 |
 | R4a IMTL intent | 0.802 | 0.787 |
-| R4b IMTL manip | 0.809 | **0.789** |
+| R4b IMTL manip | 0.809 | 0.789 |
+| R5a debiased + translate-train | **0.847** | 0.813 |
+| R5b IMTL manip + translate-train | **0.847** | **0.823** |
 
 Original-language eval is ~0.91, so the surprise-language gap is ~10-13 F1; char n-grams collapse on Cyrillic.
+Translate-train (NLLB sk/ru copies of 3,000 train + 600 dev docs, `src/build_translate_train.py`) adds
++3.4 to +4.0 F1 on both languages at < 1 F1 cost on the original languages. Caveat: the same MT system
+produced the training copies and the benchmark, so the gain on native Slavic text may be smaller.
 
 ### Long-document chunk aggregation (C4, eval F1 ALL; aggregation picked on dev)
 | model | head+tail | mean | max | mix (picked for) |
