@@ -90,12 +90,24 @@ def main():
     ap.add_argument("--threshold", type=float, default=None, help="override the dev-tuned threshold")
     ap.add_argument("--bs", type=int, default=16)
     ap.add_argument("--fusion", action="store_true", help="multitask models: use intent-consistency fusion")
+    ap.add_argument("--chunk", action="store_true",
+                    help="use the long-document chunk aggregation chosen by src/chunk_infer.py")
     a = ap.parse_args()
 
     df = load_input(Path(a.input), a.id_col, a.text_col)
     m = Path(a.model)
-    prob, t = (predict_tfidf(m, df.text) if m.suffix == ".pkl"
-               else predict_transformer(m, list(df.text), a.bs, a.fusion))
+    if a.chunk:
+        from chunk_infer import doc_scores, load_model
+        tok, model, cfg, multitask, debiaser, dev = load_model(m)
+        if "chunk_agg" not in cfg:
+            raise SystemExit("run src/chunk_infer.py on this model first")
+        texts = debiaser.transform(list(df.text)) if debiaser else list(df.text)
+        prob = doc_scores(tok, model, multitask, dev, cfg, texts, cfg["chunk_stride"],
+                          cfg["chunk_max_windows"])[cfg["chunk_agg"]]
+        t = cfg["chunk_threshold"]
+    else:
+        prob, t = (predict_tfidf(m, df.text) if m.suffix == ".pkl"
+                   else predict_transformer(m, list(df.text), a.bs, a.fusion))
     t = a.threshold if a.threshold is not None else t
     df["disinformation_flag"] = (prob >= t).astype(int)
 
