@@ -1,0 +1,92 @@
+"""Predict on the official test data and write submission TSVs.
+
+The task page says test files are UTF-8 and "named using a two-letter language code (uppercase),
+followed by an underscore and a unique identifier" (e.g. PL_00123.txt). The exact layout is not
+published yet, so this accepts either:
+  * a directory of per-document text files  -> documentID = file name without extension
+  * a .csv / .tsv / .jsonl table with an id column and a text column (--id_col / --text_col)
+
+Output: one TSV per language (first two letters of documentID), with header
+    documentID<TAB>disinformation_flag
+Re-check the documentID convention against the released test data before submitting.
+
+Usage:
+  python src/predict.py --model runs/xlmr-base/model --input path/to/test --out submissions/run1
+  python src/predict.py --model runs/tfidf/model.pkl  --input path/to/test --out submissions/tfidf
+"""
+import argparse
+import json
+import pickle
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+
+
+def load_input(path: Path, id_col: str, text_col: str) -> pd.DataFrame:
+    if path.is_dir():
+        files = sorted(p for p in path.rglob("*") if p.is_file() and not p.name.startswith("."))
+        return pd.DataFrame({"documentID": [p.stem for p in files],
+                             "text": [p.read_text(encoding="utf-8") for p in files]})
+    if path.suffix == ".jsonl":
+        df = pd.read_json(path, lines=True)
+    else:
+        df = pd.read_csv(path, sep="\t" if path.suffix == ".tsv" else ",", encoding="utf-8")
+    return pd.DataFrame({"documentID": df[id_col].astype(str), "text": df[text_col].astype(str)})
+
+
+def predict_transformer(model_dir: Path, texts, bs: int):
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    from train_transformer import encode_head_tail
+
+    cfg = json.loads((model_dir / "inference.json").read_text())
+    tok = AutoTokenizer.from_pretrained(model_dir)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model = AutoModelForSequenceClassification.from_pretrained(model_dir).to(dev).eval()
+    if dev == "cuda":
+        model.half()
+    ids = encode_head_tail(tok, texts, cfg["max_len"], cfg["head"])
+    probs = []
+    with torch.no_grad():
+        for i in range(0, len(ids), bs):
+            batch = tok.pad({"input_ids": ids[i:i + bs]}, return_tensors="pt").to(dev)
+            probs.append(torch.softmax(model(**batch).logits.float(), -1)[:, 1].cpu().numpy())
+    return np.concatenate(probs), cfg["threshold"]
+
+
+def predict_tfidf(pkl: Path, texts):
+    with open(pkl, "rb") as fh:
+        obj = pickle.load(fh)
+    return obj["model"].predict_proba(pd.Series(texts).str[: obj["max_chars"]])[:, 1], obj["threshold"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True, help="transformer model dir or tfidf model.pkl")
+    ap.add_argument("--input", required=True)
+    ap.add_argument("--out", required=True, help="output directory")
+    ap.add_argument("--id_col", default="documentID")
+    ap.add_argument("--text_col", default="text")
+    ap.add_argument("--threshold", type=float, default=None, help="override the dev-tuned threshold")
+    ap.add_argument("--bs", type=int, default=16)
+    a = ap.parse_args()
+
+    df = load_input(Path(a.input), a.id_col, a.text_col)
+    m = Path(a.model)
+    prob, t = predict_tfidf(m, df.text) if m.suffix == ".pkl" else predict_transformer(m, list(df.text), a.bs)
+    t = a.threshold if a.threshold is not None else t
+    df["disinformation_flag"] = (prob >= t).astype(int)
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    df.assign(prob=prob)[["documentID", "prob"]].to_csv(out / "probs.csv", index=False)
+    lang = df.documentID.str[:2].str.upper()
+    for l, g in df.groupby(lang):
+        f = out / f"{l}.tsv"
+        g[["documentID", "disinformation_flag"]].to_csv(f, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+        print(f"{f}: {len(g)} docs, {int(g.disinformation_flag.sum())} flagged as disinformation (t={t})")
+
+
+if __name__ == "__main__":
+    main()

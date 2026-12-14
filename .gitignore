@@ -1,0 +1,21 @@
+# data: fetched with scripts/download_data.py, rebuilt with src/prepare_data.py
+data/raw/
+data/processed/
+
+# models, checkpoints, predictions
+runs/*
+!runs/README.md
+submissions/
+*.pkl
+*.safetensors
+*.bin
+*.pt
+
+# python / editors
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.claude/
