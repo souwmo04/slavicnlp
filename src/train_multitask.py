@@ -150,6 +150,9 @@ def main():
     ap.add_argument("--en_upsample", type=int, default=3)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--limit", type=int, default=0, help="debug: use only N docs per split")
+    ap.add_argument("--freeze_emb", type=int, default=-1,
+                    help="freeze the word-embedding matrix (1/0; default: on for large models, "
+                         "which otherwise do not fit 8 GB, and it keeps the multilingual vocabulary intact)")
     a = ap.parse_args()
     set_seed(a.seed)
     out, d = Path(a.out), Path(a.data)
@@ -169,8 +172,12 @@ def main():
     pos = tr.label.mean()
     model.class_weights = torch.tensor([0.5 / (1 - pos), 0.5 / pos], dtype=torch.float)
     model.lambda_intent, model.lambda_manip = a.lambda_intent, a.lambda_manip
+    if a.freeze_emb == 1 or (a.freeze_emb == -1 and "large" in a.model):
+        model.encoder.embeddings.word_embeddings.weight.requires_grad_(False)
+        print("froze word embeddings:", model.encoder.embeddings.word_embeddings.weight.numel(), "params")
     if "large" in a.model:
-        model.encoder.gradient_checkpointing_enable()
+        # non-reentrant checkpointing keeps gradients flowing when the embedding output needs no grad
+        model.encoder.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     def metrics(p):
         logits = p.predictions[0] if isinstance(p.predictions, tuple) else p.predictions

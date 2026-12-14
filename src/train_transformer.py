@@ -112,6 +112,8 @@ def main():
     ap.add_argument("--en_upsample", type=int, default=3, help="repeat English train docs N times")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--limit", type=int, default=0, help="debug: use only N train/dev/eval docs")
+    ap.add_argument("--freeze_emb", type=int, default=-1,
+                    help="freeze the word-embedding matrix (1/0; default: on for large models)")
     a = ap.parse_args()
     set_seed(a.seed)
     out, d = Path(a.out), Path(a.data)
@@ -128,6 +130,9 @@ def main():
     ds_tr, ds_dv, ds_ev = DS(enc(tr), tr.label.values), DS(enc(dv), dv.label.values), DS(enc(ev), ev.label.values)
 
     model = AutoModelForSequenceClassification.from_pretrained(a.model, num_labels=2)
+    if a.freeze_emb == 1 or (a.freeze_emb == -1 and "large" in a.model):
+        model.get_input_embeddings().weight.requires_grad_(False)
+        print("froze word embeddings:", model.get_input_embeddings().weight.numel(), "params")
     pos = tr.label.mean()
     class_weights = torch.tensor([0.5 / (1 - pos), 0.5 / pos], dtype=torch.float)
 
@@ -148,6 +153,7 @@ def main():
         lr_scheduler_type="linear",
         fp16=torch.cuda.is_available(),
         gradient_checkpointing="large" in a.model,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
         eval_strategy="epoch",
         save_strategy="no",
         logging_steps=50,
