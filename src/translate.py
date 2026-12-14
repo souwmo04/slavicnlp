@@ -12,6 +12,8 @@ beginning anyway), split into sentences and translated sentence by sentence (gre
 Usage:
   python src/translate.py --langs slk_Latn rus_Cyrl              # -> data/pseudo_surprise/<lang>/eval.jsonl
   python src/translate.py --langs ces_Latn ukr_Cyrl bul_Cyrl --limit 300
+  python src/translate.py --input data/processed_debiased/train.jsonl --out data/mt_train --limit 3000
+The output keeps the input file name: data/<out>/<lang>/<input name>.
 NLLB codes: slk_Latn ces_Latn rus_Cyrl ukr_Cyrl bul_Cyrl hrv_Latn slv_Latn srp_Cyrl mkd_Cyrl bel_Cyrl
 """
 import argparse
@@ -69,12 +71,13 @@ def main():
     ap.add_argument("--max_chars", type=int, default=2000)
     ap.add_argument("--limit", type=int, default=0, help="translate only N docs (stratified by source)")
     ap.add_argument("--bs", type=int, default=48)
+    ap.add_argument("--seed", type=int, default=0, help="seed for the --limit sample")
     a = ap.parse_args()
 
     df = read_jsonl(a.input)
     if a.limit:
         df = df.groupby("source", group_keys=False).apply(
-            lambda g: g.sample(min(len(g), max(1, a.limit * len(g) // len(df))), random_state=0))
+            lambda g: g.sample(min(len(g), max(1, a.limit * len(g) // len(df))), random_state=a.seed))
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(a.mt_model)
     model = AutoModelForSeq2SeqLM.from_pretrained(
@@ -82,7 +85,7 @@ def main():
         dtype=torch.float16 if dev == "cuda" else None).to(dev).eval()
 
     for tgt in a.langs:
-        out_path = Path(a.out) / tgt / "eval.jsonl"
+        out_path = Path(a.out) / tgt / Path(a.input).name
         out_path.parent.mkdir(parents=True, exist_ok=True)
         rows = []
         for lang, g in df.groupby("lang"):
