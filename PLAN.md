@@ -17,9 +17,14 @@ surprise languages, because the official test set contains one.
 | # | contribution | code | status |
 |---|---|---|---|
 | C1 | **Source-shortcut audit**: probe classifiers on outlet-only views (title suffix, boilerplate, head/tail) plus a source-blind debiaser | `src/shortcuts.py` | done |
-| C2 | **Harmonised cross-lingual intent taxonomy + multi-task learning (IMTL)**: disinformation, intent (pl+en) and manipulation (pl) heads; intent-consistency fusion | `src/train_multitask.py` | code done, GPU runs in progress |
-| C3 | **Pseudo-surprise-language benchmark**: machine-translate the held-out eval set into Slovak, Russian and other Slavic languages; measure zero-shot transfer of every system (this also removes byte-level outlet artefacts, so it doubles as a shortcut test) | `src/translate.py` | building |
-| C4 | **Long-document chunk aggregation**: articles average ~1.5k tokens, while models see 512; run on all windows and aggregate (mean/max), tuned on dev | `src/chunk_infer.py` | building |
+| C2 | **Harmonised cross-lingual intent taxonomy + multi-task learning (IMTL)**: disinformation, intent (pl+en) and manipulation (pl) heads; intent-consistency fusion | `src/train_multitask.py` | R3/R4 done: manip head helps (+1.2 over R2), intent head does not yet |
+| C3 | **Pseudo-surprise-language benchmark**: machine-translate the held-out eval set into Slovak, Russian and other Slavic languages; measure zero-shot transfer of every system (this also removes byte-level outlet artefacts, so it doubles as a shortcut test) | `src/translate.py` | done: sk 0.81, ru 0.79 vs ~0.91 original; TF-IDF collapses on ru (0.10) |
+| C4 | **Long-document chunk aggregation**: articles average ~1.5k tokens, while models see 512; run on all windows and aggregate (mean/max), tuned on dev | `src/chunk_infer.py` | done: small gain (≤ +0.6), minor result |
+
+## Findings after R1-R4 (15 Dec, single seed)
+- Debiasing costs ~2 F1 in-domain but gains ~2 on unseen-domain MultiDis: evidence the removed cues are outlet shortcuts.
+- Manipulation auxiliary head is the best C2 variant (0.912); the intent head hurts English. Next: lower λ_intent and check seeds before claiming.
+- The biggest open gap is cross-lingual: ~10-13 F1 lost on sk/ru. Translate-train (step 5) is now the top accuracy priority, since the test set has a surprise Slavic language.
 
 ## Accuracy roadmap (ordered by expected gain per GPU hour)
 1. Chunk aggregation at inference (no retraining needed): +? F1 on long articles.
@@ -43,7 +48,7 @@ surprise languages, because the official test set contains one.
 ## Timeline
 | dates | work |
 |---|---|
-| 14-15 Dec | R1-R4 (running), chunk aggregation, MT benchmark |
+| 14-15 Dec | R1-R4, chunk aggregation, MT benchmark (done) |
 | 16-18 Dec | R5 large, C3 table, decide translate-train |
 | 19-20 Dec | R6 seeds + ensemble; freeze the 5 submission configs |
 | 21 Dec | test data: check format and languages, run `predict.py` |

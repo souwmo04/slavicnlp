@@ -53,7 +53,37 @@ The decision threshold is tuned on dev and saved with the model; `--threshold` o
 | system | ALL | MIPD (pl) | MALINT (en) | MultiDis (en) |
 |---|---|---|---|---|
 | TF-IDF char 2-5 + LogReg | 0.894 | 0.891 | 0.912 | 0.887 |
-| XLM-R base | not run yet (GPU busy) | | | |
+| R1 XLM-R base, raw | **0.919** | **0.925** | **0.914** | 0.902 |
+| R2 XLM-R base, debiased | 0.900 | 0.903 | 0.871 | **0.919** |
+| R3 IMTL (intent+manip), debiased | 0.890 | 0.905 | 0.854 | 0.875 |
+| R4a IMTL intent only, debiased | 0.900 | 0.909 | 0.875 | 0.895 |
+| R4b IMTL manip only, debiased | 0.912 | 0.917 | 0.892 | 0.917 |
+
+Single seed (42); thresholds tuned on dev and frozen. Full numbers: `results/runs.json`
+(rebuild with `python src/collect_results.py`).
+
+### Pseudo-surprise languages (C3: eval set machine-translated with NLLB-600M, F1 ALL)
+| system | Slovak | Russian |
+|---|---|---|
+| TF-IDF | 0.702 | **0.105** |
+| R1 XLM-R raw | **0.813** | 0.786 |
+| R2 debiased | 0.809 | 0.774 |
+| R3 IMTL | 0.809 | 0.747 |
+| R4a IMTL intent | 0.802 | 0.787 |
+| R4b IMTL manip | 0.809 | **0.789** |
+
+Original-language eval is ~0.91, so the surprise-language gap is ~10-13 F1; char n-grams collapse on Cyrillic.
+
+### Long-document chunk aggregation (C4, eval F1 ALL; aggregation picked on dev)
+| model | head+tail | mean | max | mix (picked for) |
+|---|---|---|---|---|
+| R1 | **0.919** | 0.887 | 0.884 | 0.912 |
+| R2 | 0.900 | 0.881 | 0.871 | **0.902** (R2) |
+| R3 | 0.890 | 0.873 | 0.858 | **0.896** (R3) |
+| R4a | 0.900 | 0.883 | 0.875 | **0.904** (R4a) |
+| R4b | **0.911** | 0.891 | 0.879 | 0.910 |
+
+Whole-article aggregation gives at most +0.6 F1; head+tail truncation already captures most of the signal.
 
 ### Shortcut probes (`src/shortcuts.py`, TF-IDF trained on one *view* of each document)
 Trivial "everything is disinformation" baseline: F1 ≈ 0.47.
