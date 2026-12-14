@@ -63,6 +63,9 @@ def main():
     ap.add_argument("--out", default="data/pseudo_surprise")
     ap.add_argument("--langs", nargs="+", default=["slk_Latn", "rus_Cyrl"])
     ap.add_argument("--mt_model", default="facebook/nllb-200-distilled-600M")
+    # main ships only pytorch_model.bin (blocked by transformers for torch<2.6); the official
+    # Hugging Face SFconvertbot PR holds the same weights as safetensors.
+    ap.add_argument("--mt_revision", default="refs/pr/45")
     ap.add_argument("--max_chars", type=int, default=2000)
     ap.add_argument("--limit", type=int, default=0, help="translate only N docs (stratified by source)")
     ap.add_argument("--bs", type=int, default=48)
@@ -74,7 +77,9 @@ def main():
             lambda g: g.sample(min(len(g), max(1, a.limit * len(g) // len(df))), random_state=0))
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(a.mt_model)
-    model = AutoModelForSeq2SeqLM.from_pretrained(a.mt_model, torch_dtype=torch.float16 if dev == "cuda" else None).to(dev).eval()
+    model = AutoModelForSeq2SeqLM.from_pretrained(
+        a.mt_model, revision=a.mt_revision, use_safetensors=True,
+        dtype=torch.float16 if dev == "cuda" else None).to(dev).eval()
 
     for tgt in a.langs:
         out_path = Path(a.out) / tgt / "eval.jsonl"
