@@ -75,10 +75,21 @@ Single seed (42); thresholds tuned on dev and frozen. Full numbers: `results/run
 | r5a-xlmr-base-deb-tt | 1 | 0.904 | 0.914 | 0.870 | 0.904 | 0.847 | 0.813 |
 | r5b-imtl-deb-manip-tt | 3 | 0.906 ± 0.002 | 0.915 ± 0.006 | 0.883 ± 0.008 | 0.898 ± 0.006 | 0.853 ± 0.011 | 0.828 ± 0.009 |
 | r6-imtl-large-manip-tt | 2 | 0.916 ± 0.004 | 0.921 ± 0.006 | 0.902 ± 0.010 | 0.911 ± 0.011 | 0.881 ± 0.002 | 0.866 ± 0.003 |
-| r7-imtl-large-manip-rawtt | 1 | 0.919 | 0.927 | 0.904 | 0.906 | 0.892 | 0.874 |
+| r7-imtl-large-manip-rawtt | 3 | 0.918 ± 0.003 | 0.926 ± 0.003 | 0.904 ± 0.001 | 0.905 ± 0.010 | 0.884 ± 0.007 | 0.869 ± 0.005 |
 
 R6 = XLM-R large, manipulation head, debiased + translate-train, word embeddings frozen (fits 8 GB).
 R7 = the same on raw (not debiased) text + translate-train: current best system.
+
+### Ensembles (`src/ensemble.py`: average member probabilities, threshold tuned on dev)
+| ensemble | members | eval ALL | MIPD | MALINT | MultiDis | slk | rus |
+|---|---|---|---|---|---|---|---|
+| ens-r7-logit | 3 | 0.918 | 0.925 | 0.902 | 0.908 | 0.892 | 0.872 |
+| ens-r7-prob | 3 | 0.918 | 0.926 | 0.899 | 0.908 | 0.890 | 0.873 |
+| ens-r7r6-logit | 5 | 0.915 | 0.924 | 0.889 | 0.912 | 0.887 | 0.870 |
+| ens-r7r6-prob | 5 | 0.914 | 0.923 | 0.892 | 0.908 | 0.891 | 0.871 |
+
+The 3-seed R7 ensemble (`ens-r7-prob`) matches the seed mean in-language and adds ~+0.5 on sk/ru; its
+main value is removing seed variance. Adding R6 members does not help. Planned primary submission: ens-r7-prob.
 
 ### Pseudo-surprise languages (C3: eval set machine-translated with NLLB-600M, F1 ALL)
 | system | Slovak | Russian |

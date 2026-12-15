@@ -35,7 +35,11 @@ surprise languages, because the official test set contains one.
 - **Large (R6, 1 seed)**: 0.913 / sk 0.883 / ru 0.864. Best Slavic system.
 - **R7 (large, raw + translate-train)**: 0.919 / sk 0.892 / ru 0.874: best system. R6 over 2 seeds: 0.916 ± 0.004,
   sk 0.881 ± 0.002, ru 0.866 ± 0.003, so R7's gain over R6 is above seed noise on sk/ru.
-- Next: R7 seeds 1-2, then a probability-averaged ensemble (R7 seeds + R6 seeds) with dev-tuned threshold.
+- **R7, 3 seeds**: 0.918 ± 0.003, sk 0.884 ± 0.007, ru 0.869 ± 0.005. R7 vs R6 on sk/ru is +0.3 (within noise);
+  in-language +0.2. Claim: raw text is *at least as good* as debiased, not clearly better.
+- **Ensemble** of the 3 R7 seeds: 0.918 / sk 0.890 / ru 0.873; adding R6 does not help.
+- Training is finished. Submission runs per language: ens-r7-prob, R7-s42, R6 ensemble, R1-base, TF-IDF.
+- (done) R7 seeds 1-2, then a probability-averaged ensemble (R7 seeds + R6 seeds) with dev-tuned threshold.
 - Done: R7 = large on *raw* text + translate-train (debiasing costs accuracy); R6/R7 extra seeds; ensemble.
 
 ## Accuracy roadmap (ordered by expected gain per GPU hour)
