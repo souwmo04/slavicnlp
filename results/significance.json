@@ -1,0 +1,86 @@
+[
+  {
+    "comparison": "debiasing (R1 vs R2)",
+    "split": "eval",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0235,
+    "ci95": [
+      0.0145,
+      0.0327
+    ],
+    "p": 0.0
+  },
+  {
+    "comparison": "manip head (R4b vs R2)",
+    "split": "eval",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.012,
+    "ci95": [
+      0.0068,
+      0.0176
+    ],
+    "p": 0.0
+  },
+  {
+    "comparison": "translate-train base (R5b vs R4b)",
+    "split": "eval",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": -0.0022,
+    "ci95": [
+      -0.0084,
+      0.0039
+    ],
+    "p": 0.514
+  },
+  {
+    "comparison": "large+TT vs base (R7 vs R1)",
+    "split": "eval",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": -0.0018,
+    "ci95": [
+      -0.0113,
+      0.0082
+    ],
+    "p": 0.664
+  },
+  {
+    "comparison": "raw vs debiased, large (R7 vs R6)",
+    "split": "eval",
+    "seeds_A": 3,
+    "seeds_B": 2,
+    "delta_F1": 0.0022,
+    "ci95": [
+      -0.0061,
+      0.0114
+    ],
+    "p": 0.638
+  },
+  {
+    "comparison": "raw vs debiased, large (R7 vs R6)",
+    "split": "slk (NLLB)",
+    "seeds_A": 3,
+    "seeds_B": 2,
+    "delta_F1": 0.0028,
+    "ci95": [
+      -0.0055,
+      0.0118
+    ],
+    "p": 0.526
+  },
+  {
+    "comparison": "raw vs debiased, large (R7 vs R6)",
+    "split": "rus (NLLB)",
+    "seeds_A": 3,
+    "seeds_B": 2,
+    "delta_F1": 0.0028,
+    "ci95": [
+      -0.0064,
+      0.0116
+    ],
+    "p": 0.502
+  }
+]
