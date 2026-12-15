@@ -13,6 +13,7 @@ Usage:
   python src/translate.py --langs slk_Latn rus_Cyrl              # -> data/pseudo_surprise/<lang>/eval.jsonl
   python src/translate.py --langs ces_Latn ukr_Cyrl bul_Cyrl --limit 300
   python src/translate.py --input data/processed_debiased/train.jsonl --out data/mt_train --limit 3000
+  python src/translate.py --mt_model facebook/m2m100_418M --mt_revision refs/pr/27 --out data/pseudo_surprise_m2m
 The output keeps the input file name: data/<out>/<lang>/<input name>.
 NLLB codes: slk_Latn ces_Latn rus_Cyrl ukr_Cyrl bul_Cyrl hrv_Latn slv_Latn srp_Cyrl mkd_Cyrl bel_Cyrl
 """
@@ -27,6 +28,10 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 from common import read_jsonl
 
 SRC_CODE = {"pl": "pol_Latn", "en": "eng_Latn"}
+# M2M100 uses ISO-639-1 codes; output folders keep the NLLB-style names for both systems.
+M2M_CODE = {"pol_Latn": "pl", "eng_Latn": "en", "slk_Latn": "sk", "rus_Cyrl": "ru", "ces_Latn": "cs",
+            "ukr_Cyrl": "uk", "bul_Cyrl": "bg", "hrv_Latn": "hr", "slv_Latn": "sl", "srp_Cyrl": "sr",
+            "mkd_Cyrl": "mk", "bel_Cyrl": "be"}
 SENT = re.compile(r'(?<=[.!?…])\s+|\n+')
 
 
@@ -45,14 +50,16 @@ def sentences(text: str, max_chars: int):
 
 @torch.no_grad()
 def translate_batch(tok, model, sents, src, tgt, dev, bs):
-    tok.src_lang = src
+    m2m = model.config.model_type.startswith("m2m")
+    tok.src_lang = M2M_CODE[src] if m2m else src
+    bos = tok.get_lang_id(M2M_CODE[tgt]) if m2m else tok.convert_tokens_to_ids(tgt)
     out = [None] * len(sents)
     order = sorted(range(len(sents)), key=lambda i: len(sents[i]))
     for i in range(0, len(order), bs):
         idx = order[i:i + bs]
         enc = tok([sents[j] for j in idx], return_tensors="pt", padding=True, truncation=True,
                   max_length=200).to(dev)
-        gen = model.generate(**enc, forced_bos_token_id=tok.convert_tokens_to_ids(tgt),
+        gen = model.generate(**enc, forced_bos_token_id=bos,
                              max_new_tokens=256, num_beams=1)
         for j, t in zip(idx, tok.batch_decode(gen, skip_special_tokens=True)):
             out[j] = t
