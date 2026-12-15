@@ -19,4 +19,6 @@ run(){
 LARGE="--model xlm-roberta-large --lambda_intent 0 --bs 2 --grad_accum 16 --lr 1e-5"
 run "r7-imtl-large-manip-rawtt-s42" src/train_multitask.py $LARGE --data data/processed_tt_raw --seed 42
 run "r6-imtl-large-manip-tt-s1"     src/train_multitask.py $LARGE --data data/processed_tt --seed 1
+run "r7-imtl-large-manip-rawtt-s1"   src/train_multitask.py $LARGE --data data/processed_tt_raw --seed 1
+run "r7-imtl-large-manip-rawtt-s2"   src/train_multitask.py $LARGE --data data/processed_tt_raw --seed 2
 log "large queue finished"
