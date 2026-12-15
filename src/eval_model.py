@@ -49,6 +49,9 @@ def main():
         scores = scorer(list(df.text))
         for agg, t in thr.items():
             res[f"{Path(f).parent.name}/{agg}"] = report(df, scores[agg], t, f"{f}  agg={agg}")
+        # per-document head+tail probabilities, for ensembling (src/ensemble.py)
+        df.assign(prob=scores["headtail"])[["id", "source", "label", "prob"]].to_csv(
+            out_path.parent / f"{a.tag}_{Path(f).parent.name}_probs.csv", index=False)
     save_json(res, out_path)
     print(f"\nsaved {out_path}")
 
