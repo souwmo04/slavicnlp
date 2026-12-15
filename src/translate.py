@@ -50,7 +50,7 @@ def sentences(text: str, max_chars: int):
 
 @torch.no_grad()
 def translate_batch(tok, model, sents, src, tgt, dev, bs):
-    m2m = model.config.model_type.startswith("m2m")
+    m2m = "m2m100" in model.config._name_or_path.lower()  # NLLB is also model_type m2m_100
     tok.src_lang = M2M_CODE[src] if m2m else src
     bos = tok.get_lang_id(M2M_CODE[tgt]) if m2m else tok.convert_tokens_to_ids(tgt)
     out = [None] * len(sents)
