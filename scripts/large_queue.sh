@@ -3,6 +3,7 @@
 # Usage: bash scripts/large_queue.sh
 set -u
 cd "$(dirname "$0")/.."
+export HF_HUB_OFFLINE=1  # models are cached; avoids failing when the network is down
 PY="python -X utf8"
 mkdir -p runs/logs
 [ -f data/processed_tt_raw/train.jsonl ] || $PY src/build_translate_train.py --base data/processed --out data/processed_tt_raw
