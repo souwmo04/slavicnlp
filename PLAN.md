@@ -27,6 +27,14 @@ surprise languages, because the official test set contains one.
 - Translate-train (R5a/R5b) closes about a third of that gap: +3.4-4.0 F1 on sk/ru, < 1 F1 change in-language. R6 (large) uses it.
 - The biggest open gap is cross-lingual: ~10-13 F1 lost on sk/ru. Translate-train (step 5) is now the top accuracy priority, since the test set has a surprise Slavic language.
 
+## Findings after 3 seeds (16 Dec)
+- **Debiasing (R1→R2)**: -2.4 F1 in-domain, MultiDis +0.4 (within noise), sk -0.9 / ru -2.7. It does not buy
+  robustness; reframe C1 as *measurement*: ~2.4 F1 of in-domain score rides on outlet cues (probes + R1-R2 gap).
+- **Manipulation head (R2→R4b)**: +1.2 F1 ALL, +1.9 MALINT, larger than the seed std. Keep as C2.
+- **Translate-train (R4b→R5b)**: +3.1 sk, +6.6 ru, -0.2 in-language. Strongest result; std ≤ 0.011.
+- **Large (R6, 1 seed)**: 0.913 / sk 0.883 / ru 0.864. Best Slavic system.
+- Next: R7 = large on *raw* text + translate-train (debiasing costs accuracy); R6/R7 extra seeds; ensemble.
+
 ## Accuracy roadmap (ordered by expected gain per GPU hour)
 1. Chunk aggregation at inference (no retraining needed): +? F1 on long articles.
 2. `xlm-roberta-large` + IMTL (gradient checkpointing, bs 2 × accum 16; ~3× slower than base).

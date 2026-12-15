@@ -20,17 +20,35 @@ def f1(block, key):
 
 
 def pseudo_by_lang(pr):
-    """Aggregate pseudo-surprise per target language from per-source entries."""
-    if not pr:
-        return {}
+    """Pseudo-surprise F1 (ALL) per target language, head+tail scoring for comparability."""
     out = {}
-    res = pr.get("headtail", pr)
-    for split, block in res.items():
-        if not isinstance(block, dict):
-            continue
-        lang = "slk" if "slk" in split else "rus" if "rus" in split else split
-        out[lang] = block.get("ALL", {}).get("F1")
+    for key, block in (pr or {}).items():
+        if key.endswith("/headtail") and "ALL" in block:
+            out[key.split("_")[0]] = block["ALL"]["F1"]
     return out
+
+
+def seed_table(rows):
+    """Mean ± std over seeds for runs named <config>-s<seed>."""
+    import re
+    import numpy as np
+    groups = {}
+    for name, row in rows.items():
+        m = re.match(r"(.+)-s(\d+)$", name)
+        if not m:
+            continue
+        vals = dict(row["eval"])
+        vals.update({k: v for k, v in pseudo_by_lang(row.get("pseudo")).items()})
+        groups.setdefault(m.group(1), []).append(vals)
+    cols = ["ALL", "MIPD", "MALINT", "MultiDis", "slk", "rus"]
+    lines = ["| config | seeds | " + " | ".join(cols) + " |", "|---|---|" + "---|" * len(cols)]
+    for cfg, runs in groups.items():
+        cells = []
+        for c in cols:
+            v = [r[c] for r in runs if c in r]
+            cells.append("–" if not v else f"{np.mean(v):.3f}" + (f" ± {np.std(v, ddof=1):.3f}" if len(v) > 1 else ""))
+        lines.append(f"| {cfg} | {len(runs)} | " + " | ".join(cells) + " |")
+    return lines
 
 
 def main():
@@ -66,7 +84,11 @@ def main():
         dev = f"{row['dev']:.3f}" if row["dev"] is not None else "–"
         lines.append(f"| {name} | {dev} | " + " | ".join(cells) + " |")
     (OUT / "main_table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    seeds = seed_table(rows)
+    (OUT / "seed_table.md").write_text("\n".join(seeds) + "\n", encoding="utf-8")
     print("\n".join(lines))
+    print()
+    print("\n".join(seeds))
 
 
 if __name__ == "__main__":
