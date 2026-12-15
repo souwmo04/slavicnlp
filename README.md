@@ -74,9 +74,11 @@ Single seed (42); thresholds tuned on dev and frozen. Full numbers: `results/run
 | r4b-imtl-deb-manip | 3 | 0.908 ± 0.006 | 0.914 ± 0.010 | 0.887 ± 0.006 | 0.912 ± 0.004 | 0.822 ± 0.012 | 0.762 ± 0.026 |
 | r5a-xlmr-base-deb-tt | 1 | 0.904 | 0.914 | 0.870 | 0.904 | 0.847 | 0.813 |
 | r5b-imtl-deb-manip-tt | 3 | 0.906 ± 0.002 | 0.915 ± 0.006 | 0.883 ± 0.008 | 0.898 ± 0.006 | 0.853 ± 0.011 | 0.828 ± 0.009 |
-| r6-imtl-large-manip-tt | 1 | 0.913 | 0.917 | 0.908 | 0.904 | 0.883 | 0.864 |
+| r6-imtl-large-manip-tt | 2 | 0.916 ± 0.004 | 0.921 ± 0.006 | 0.902 ± 0.010 | 0.911 ± 0.011 | 0.881 ± 0.002 | 0.866 ± 0.003 |
+| r7-imtl-large-manip-rawtt | 1 | 0.919 | 0.927 | 0.904 | 0.906 | 0.892 | 0.874 |
 
 R6 = XLM-R large, manipulation head, debiased + translate-train, word embeddings frozen (fits 8 GB).
+R7 = the same on raw (not debiased) text + translate-train: current best system.
 
 ### Pseudo-surprise languages (C3: eval set machine-translated with NLLB-600M, F1 ALL)
 | system | Slovak | Russian |

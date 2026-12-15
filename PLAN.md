@@ -33,7 +33,10 @@ surprise languages, because the official test set contains one.
 - **Manipulation head (R2→R4b)**: +1.2 F1 ALL, +1.9 MALINT, larger than the seed std. Keep as C2.
 - **Translate-train (R4b→R5b)**: +3.1 sk, +6.6 ru, -0.2 in-language. Strongest result; std ≤ 0.011.
 - **Large (R6, 1 seed)**: 0.913 / sk 0.883 / ru 0.864. Best Slavic system.
-- Next: R7 = large on *raw* text + translate-train (debiasing costs accuracy); R6/R7 extra seeds; ensemble.
+- **R7 (large, raw + translate-train)**: 0.919 / sk 0.892 / ru 0.874: best system. R6 over 2 seeds: 0.916 ± 0.004,
+  sk 0.881 ± 0.002, ru 0.866 ± 0.003, so R7's gain over R6 is above seed noise on sk/ru.
+- Next: R7 seeds 1-2, then a probability-averaged ensemble (R7 seeds + R6 seeds) with dev-tuned threshold.
+- Done: R7 = large on *raw* text + translate-train (debiasing costs accuracy); R6/R7 extra seeds; ensemble.
 
 ## Accuracy roadmap (ordered by expected gain per GPU hour)
 1. Chunk aggregation at inference (no retraining needed): +? F1 on long articles.
