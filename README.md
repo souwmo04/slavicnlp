@@ -108,6 +108,34 @@ Translate-train (NLLB sk/ru copies of 3,000 train + 600 dev docs, `src/build_tra
 +3.4 to +4.0 F1 on both languages at < 1 F1 cost on the original languages. Caveat: the same MT system
 produced the training copies and the benchmark, so the gain on native Slavic text may be smaller.
 
+### Robustness: second MT system and unseen languages (F1 ALL, mean of 3 seeds)
+The same 2,520-document eval set, translated by M2M100-418M (an MT system never used for training) and by NLLB
+into three Slavic languages that are **not** in the translate-train data (Czech, Ukrainian, Bulgarian).
+
+| system | sk NLLB | ru NLLB | sk M2M | ru M2M | cs (unseen) | uk (unseen) | bg (unseen) |
+|---|---|---|---|---|---|---|---|
+| TF-IDF | 0.702 | 0.105 | 0.686 | 0.117 | 0.685 | 0.084 | 0.167 |
+| R1 base raw | 0.831 | 0.796 | 0.815 | 0.810 | 0.837 | 0.813 | 0.805 |
+| R4b base IMTL manip | 0.822 | 0.762 | 0.811 | 0.797 | 0.817 | 0.780 | 0.790 |
+| R5b R4b + translate-train | 0.853 | 0.828 | 0.848 | 0.811 | 0.855 | 0.827 | 0.821 |
+| R7 large raw + TT | 0.884 | 0.869 | 0.877 | 0.867 | 0.885 | 0.875 | 0.875 |
+| **ens-r7-prob** (3 R7 seeds) | **0.890** | **0.873** | **0.881** | **0.875** | **0.891** | **0.884** | **0.878** |
+
+Paired bootstrap (`src/significance.py`, 2,000 resamples, seed-averaged; full table in `results/significance.md`):
+
+| comparison | sk M2M | ru M2M | cs | uk | bg |
+|---|---|---|---|---|---|
+| translate-train (R5b − R4b) | +3.8 *** | +1.4 (p=0.10) | +3.8 *** | +4.7 *** | +3.1 *** |
+| large + TT vs base (R7 − R1) | +6.2 *** | +5.7 *** | +4.8 *** | +6.2 *** | +6.9 *** |
+
+*** p < 0.001. Takeaways:
+- Translate-train transfers to Slavic languages it never saw (+3 to +5 F1), so it is not just matching the
+  target language of the training copies.
+- On Russian the base model's TT gain shrinks from +6.5 (NLLB) to +1.4 (M2M): part of that gain is adaptation to
+  NLLB's translation style. The large model is stable across MT systems (≤ 0.7 F1 drop).
+- The R7 ensemble scores 0.873-0.891 on every translated condition: the gap to the original languages (0.918) is
+  3-5 F1, compared with 8-12 F1 for the base model.
+
 ### Long-document chunk aggregation (C4, eval F1 ALL; aggregation picked on dev)
 | model | head+tail | mean | max | mix (picked for) |
 |---|---|---|---|---|

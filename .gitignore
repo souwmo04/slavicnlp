@@ -19,5 +19,5 @@ __pycache__/
 .vscode/
 .idea/
 .claude/
-data/pseudo_surprise/
+data/pseudo_surprise*/
 data/mt_train/

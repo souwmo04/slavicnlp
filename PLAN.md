@@ -38,6 +38,10 @@ surprise languages, because the official test set contains one.
 - **R7, 3 seeds**: 0.918 ± 0.003, sk 0.884 ± 0.007, ru 0.869 ± 0.005. R7 vs R6 on sk/ru is +0.3 (within noise);
   in-language +0.2. Claim: raw text is *at least as good* as debiased, not clearly better.
 - **Ensemble** of the 3 R7 seeds: 0.918 / sk 0.890 / ru 0.873; adding R6 does not help.
+- **Robustness (16 Dec night)**: second MT system (M2M100) and unseen languages (cs/uk/bg, NLLB).
+  TT (R5b−R4b) on unseen langs: cs +3.8, uk +4.7, bg +3.1 (all p<0.001); M2M sk +3.8 ***, ru +1.4 (p=0.10),
+  so part of the NLLB-ru gain is MT-style adaptation. R7−R1: +4.8 to +6.9 on every condition (p<0.001).
+  ens-r7-prob: sk/ru M2M 0.881/0.875, cs/uk/bg 0.891/0.884/0.878. This is the paper's robustness section.
 - Training is finished. Submission runs per language: ens-r7-prob, R7-s42, R6 ensemble, R1-base, TF-IDF.
 - (done) R7 seeds 1-2, then a probability-averaged ensemble (R7 seeds + R6 seeds) with dev-tuned threshold.
 - Done: R7 = large on *raw* text + translate-train (debiasing costs accuracy); R6/R7 extra seeds; ensemble.
