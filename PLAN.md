@@ -42,6 +42,9 @@ surprise languages, because the official test set contains one.
   TT (R5b−R4b) on unseen langs: cs +3.8, uk +4.7, bg +3.1 (all p<0.001); M2M sk +3.8 ***, ru +1.4 (p=0.10),
   so part of the NLLB-ru gain is MT-style adaptation. R7−R1: +4.8 to +6.9 on every condition (p<0.001).
   ens-r7-prob: sk/ru M2M 0.881/0.875, cs/uk/bg 0.891/0.884/0.878. This is the paper's robustness section.
+- **17-18 Dec**: (a) TT data-size curve 0/25/50/100% x 3 seeds: monotonic Slavic gains, flat in-language, not
+  saturated. (b) R6 seed 2: R7 vs R6 not significant on 7/8 splits (R6 +1.3 on sk M2M). (c) Qwen3.5-4B zero-shot:
+  eval 0.741 (tuned) / 0.605 (@0.5), translated 0.51-0.64; over-flags translated text. All in README.
 - Training is finished. Submission runs per language: ens-r7-prob, R7-s42, R6 ensemble, R1-base, TF-IDF.
 - (done) R7 seeds 1-2, then a probability-averaged ensemble (R7 seeds + R6 seeds) with dev-tuned threshold.
 - Done: R7 = large on *raw* text + translate-train (debiasing costs accuracy); R6/R7 extra seeds; ensemble.

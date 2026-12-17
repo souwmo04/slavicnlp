@@ -22,6 +22,11 @@
 | large+TT vs base (R7 vs R1) | ces (unseen) | +0.048 | [+0.034, +0.062] | 0.000 |
 | large+TT vs base (R7 vs R1) | ukr (unseen) | +0.062 | [+0.046, +0.079] | 0.000 |
 | large+TT vs base (R7 vs R1) | bul (unseen) | +0.069 | [+0.053, +0.087] | 0.000 |
-| raw vs debiased, large (R7 vs R6) | eval | +0.002 | [-0.007, +0.011] | 0.633 |
-| raw vs debiased, large (R7 vs R6) | slk (NLLB) | +0.003 | [-0.006, +0.012] | 0.502 |
-| raw vs debiased, large (R7 vs R6) | rus (NLLB) | +0.003 | [-0.006, +0.012] | 0.495 |
+| raw vs debiased, large (R7 vs R6) | eval | +0.002 | [-0.007, +0.010] | 0.697 |
+| raw vs debiased, large (R7 vs R6) | slk (NLLB) | +0.001 | [-0.007, +0.010] | 0.775 |
+| raw vs debiased, large (R7 vs R6) | rus (NLLB) | +0.006 | [-0.002, +0.015] | 0.122 |
+| raw vs debiased, large (R7 vs R6) | slk (M2M) | -0.013 | [-0.021, -0.006] | 0.001 |
+| raw vs debiased, large (R7 vs R6) | rus (M2M) | -0.002 | [-0.009, +0.005] | 0.570 |
+| raw vs debiased, large (R7 vs R6) | ces (unseen) | +0.002 | [-0.006, +0.010] | 0.606 |
+| raw vs debiased, large (R7 vs R6) | ukr (unseen) | +0.005 | [-0.002, +0.013] | 0.148 |
+| raw vs debiased, large (R7 vs R6) | bul (unseen) | +0.004 | [-0.004, +0.012] | 0.389 |

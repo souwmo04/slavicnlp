@@ -74,7 +74,7 @@ Single seed (42); thresholds tuned on dev and frozen. Full numbers: `results/run
 | r4b-imtl-deb-manip | 3 | 0.908 ± 0.006 | 0.914 ± 0.010 | 0.887 ± 0.006 | 0.912 ± 0.004 | 0.822 ± 0.012 | 0.762 ± 0.026 |
 | r5a-xlmr-base-deb-tt | 1 | 0.904 | 0.914 | 0.870 | 0.904 | 0.847 | 0.813 |
 | r5b-imtl-deb-manip-tt | 3 | 0.906 ± 0.002 | 0.915 ± 0.006 | 0.883 ± 0.008 | 0.898 ± 0.006 | 0.853 ± 0.011 | 0.828 ± 0.009 |
-| r6-imtl-large-manip-tt | 2 | 0.916 ± 0.004 | 0.921 ± 0.006 | 0.902 ± 0.010 | 0.911 ± 0.011 | 0.881 ± 0.002 | 0.866 ± 0.003 |
+| r6-imtl-large-manip-tt | 3 | 0.916 ± 0.003 | 0.922 ± 0.004 | 0.904 ± 0.008 | 0.907 ± 0.011 | 0.883 ± 0.003 | 0.863 ± 0.006 |
 | r7-imtl-large-manip-rawtt | 3 | 0.918 ± 0.003 | 0.926 ± 0.003 | 0.904 ± 0.001 | 0.905 ± 0.010 | 0.884 ± 0.007 | 0.869 ± 0.005 |
 
 R6 = XLM-R large, manipulation head, debiased + translate-train, word embeddings frozen (fits 8 GB).
@@ -118,6 +118,7 @@ into three Slavic languages that are **not** in the translate-train data (Czech,
 | R1 base raw | 0.831 | 0.796 | 0.815 | 0.810 | 0.837 | 0.813 | 0.805 |
 | R4b base IMTL manip | 0.822 | 0.762 | 0.811 | 0.797 | 0.817 | 0.780 | 0.790 |
 | R5b R4b + translate-train | 0.853 | 0.828 | 0.848 | 0.811 | 0.855 | 0.827 | 0.821 |
+| R6 large debiased + TT | 0.883 | 0.863 | **0.890** | 0.869 | 0.883 | 0.870 | 0.871 |
 | R7 large raw + TT | 0.884 | 0.869 | 0.877 | 0.867 | 0.885 | 0.875 | 0.875 |
 | **ens-r7-prob** (3 R7 seeds) | **0.890** | **0.873** | **0.881** | **0.875** | **0.891** | **0.884** | **0.878** |
 
@@ -135,6 +136,34 @@ Paired bootstrap (`src/significance.py`, 2,000 resamples, seed-averaged; full ta
   NLLB's translation style. The large model is stable across MT systems (≤ 0.7 F1 drop).
 - The R7 ensemble scores 0.873-0.891 on every translated condition: the gap to the original languages (0.918) is
   3-5 F1, compared with 8-12 F1 for the base model.
+- R7 (raw) vs R6 (debiased), 3 seeds each: no significant difference on 7 of 8 splits; R6 is better on Slovak M2M
+  (+1.3, p=0.001). Raw text is at least as good as debiased text, not clearly better.
+
+### Translate-train data size (R5b config, fraction of the 3,000+600 translated docs per language, 3 seeds)
+| translated data | eval | sk | ru | sk M2M | ru M2M | cs | uk | bg |
+|---|---|---|---|---|---|---|---|---|
+| 0% (= R4b) | 0.908 | 0.822 | 0.762 | 0.811 | 0.797 | 0.817 | 0.780 | 0.790 |
+| 25% | 0.905 | 0.831 | 0.811 | 0.827 | 0.797 | 0.820 | 0.809 | 0.809 |
+| 50% | 0.909 | 0.841 | 0.821 | 0.843 | 0.821 | 0.837 | 0.824 | 0.808 |
+| 100% (= R5b) | 0.906 | **0.853** | **0.828** | **0.848** | 0.811 | **0.855** | **0.827** | **0.821** |
+
+Slavic F1 rises with the amount of translated data on every split while in-language F1 stays flat; the curve has
+not saturated at 100%, so more translated data would likely help further. Built with
+`src/build_translate_train.py --frac`, run by `scripts/ablation_queue.sh`.
+
+### Zero-shot LLM baseline (Qwen3.5-4B, int8, thinking off; `src/llm_baseline.py`)
+The LLM reads the first 768 tokens and answers Yes/No; score = P(Yes)/(P(Yes)+P(No)). F1 at 0.5 and at a
+threshold tuned on 1,000 dev docs (0.27).
+
+| threshold | eval | sk | ru | sk M2M | ru M2M | cs | uk | bg |
+|---|---|---|---|---|---|---|---|---|
+| 0.5 (zero-shot) | 0.605 | 0.615 | 0.561 | 0.638 | 0.574 | 0.585 | 0.547 | 0.573 |
+| dev-tuned | 0.741 | 0.552 | 0.516 | 0.576 | 0.507 | 0.549 | 0.505 | 0.531 |
+| *ens-r7-prob, for reference* | *0.918* | *0.890* | *0.873* | *0.881* | *0.875* | *0.891* | *0.884* | *0.878* |
+
+A 4B instruction-tuned LLM is 18-37 F1 below the fine-tuned encoder, and below TF-IDF on the original languages.
+On translated text it flags most documents as disinformation (recall 0.88-0.98, precision 0.34-0.53): it seems to
+read translationese as a sign of unreliability, so a threshold tuned on original-language dev does not transfer.
 
 ### Long-document chunk aggregation (C4, eval F1 ALL; aggregation picked on dev)
 | model | head+tail | mean | max | mix (picked for) |

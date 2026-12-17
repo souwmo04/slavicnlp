@@ -32,6 +32,8 @@ def main():
     ap.add_argument("--mt", default="data/mt_train")
     ap.add_argument("--out", default="data/processed_tt")
     ap.add_argument("--langs", nargs="+", default=["slk_Latn", "rus_Cyrl"])
+    ap.add_argument("--frac", type=float, default=1.0,
+                    help="keep this fraction of the translated docs per language (data-size ablation)")
     a = ap.parse_args()
     base, mt, out = Path(a.base), Path(a.mt), Path(a.out)
 
@@ -40,7 +42,10 @@ def main():
         for lang in a.langs:
             f = mt / lang / f"{split}.jsonl"
             if f.exists():
-                parts.append(read_jsonl(f))
+                m = read_jsonl(f)
+                if a.frac < 1.0:
+                    m = m.sample(frac=a.frac, random_state=0)
+                parts.append(m)
             else:
                 print(f"missing {f}, skipped")
         df = pd.concat(parts, ignore_index=True)
