@@ -21,3 +21,6 @@ __pycache__/
 .claude/
 data/pseudo_surprise*/
 data/mt_train/
+data/test/
+preds/
+submissions/
