@@ -40,8 +40,16 @@ def icon(name):
 
 
 def put(ax, name, x, y, zoom):
-    ax.add_artist(AnnotationBbox(OffsetImage(icon(name), zoom=zoom), (x, y),
-                                 frameon=False, zorder=4))
+    """Place an icon at full resolution (imshow embeds all 512 px in the PDF; OffsetImage would
+    resample it down to its on-page size at 72 dpi, which made the icons blurry)."""
+    img = icon(name)
+    w_in = zoom * img.width / 72                                  # on-page width in inches
+    fig = ax.figure
+    units_x = (ax.get_xlim()[1] - ax.get_xlim()[0]) / fig.get_figwidth()
+    units_y = (ax.get_ylim()[1] - ax.get_ylim()[0]) / fig.get_figheight()
+    hw, hh = w_in * units_x / 2, w_in * img.height / img.width * units_y / 2
+    ax.imshow(img, extent=(x - hw, x + hw, y - hh, y + hh), zorder=4,
+              interpolation="none", aspect="auto")
 
 
 def label(ax, x, y, s, size=6.2, color=INK, weight="bold", **kw):
@@ -135,6 +143,7 @@ def main():
     arrow(ax, (52, 4.2), (59, 4.2), color=GREY, ls=(0, (2, 1.4)), lw=0.8)
     ax.text(60.5, 4.2, "consistency loss", va="center", fontsize=5.4, color=INK)
 
+    ax.set_xlim(0, 100); ax.set_ylim(0, 97)
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / "method.pdf")
     fig.savefig(OUT / "method.png", dpi=400)
