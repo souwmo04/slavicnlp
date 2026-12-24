@@ -358,5 +358,101 @@
       0.0121
     ],
     "p": 0.389
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "eval",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0029,
+    "ci95": [
+      -0.0032,
+      0.0093
+    ],
+    "p": 0.337
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "slk (NLLB)",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0026,
+    "ci95": [
+      -0.0038,
+      0.0085
+    ],
+    "p": 0.429
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "rus (NLLB)",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": -0.0004,
+    "ci95": [
+      -0.0067,
+      0.0059
+    ],
+    "p": 0.916
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "slk (M2M)",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0072,
+    "ci95": [
+      0.0004,
+      0.0139
+    ],
+    "p": 0.037
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "rus (M2M)",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0107,
+    "ci95": [
+      0.0041,
+      0.0172
+    ],
+    "p": 0.001
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "ces (unseen)",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0035,
+    "ci95": [
+      -0.0027,
+      0.01
+    ],
+    "p": 0.284
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "ukr (unseen)",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0039,
+    "ci95": [
+      -0.0026,
+      0.0108
+    ],
+    "p": 0.258
+  },
+  {
+    "comparison": "translation consistency (R8 vs R7)",
+    "split": "bul (unseen)",
+    "seeds_A": 3,
+    "seeds_B": 3,
+    "delta_F1": 0.0053,
+    "ci95": [
+      -0.0012,
+      0.0117
+    ],
+    "p": 0.112
   }
 ]

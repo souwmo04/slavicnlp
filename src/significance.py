@@ -26,6 +26,7 @@ COMPARISONS = [
     ("translate-train base (R5b vs R4b)", "r5b-imtl-deb-manip-tt", "r4b-imtl-deb-manip"),
     ("large+TT vs base (R7 vs R1)", "r7-imtl-large-manip-rawtt", "r1-xlmr-base"),
     ("raw vs debiased, large (R7 vs R6)", "r7-imtl-large-manip-rawtt", "r6-imtl-large-manip-tt"),
+    ("translation consistency (R8 vs R7)", "r8-tct-large-rawtt", "r7-imtl-large-manip-rawtt"),
 ]
 SPLITS = {
     "eval": "eval_probs.csv",

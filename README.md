@@ -120,7 +120,14 @@ into three Slavic languages that are **not** in the translate-train data (Czech,
 | R5b R4b + translate-train | 0.853 | 0.828 | 0.848 | 0.811 | 0.855 | 0.827 | 0.821 |
 | R6 large debiased + TT | 0.883 | 0.863 | **0.890** | 0.869 | 0.883 | 0.870 | 0.871 |
 | R7 large raw + TT | 0.884 | 0.869 | 0.877 | 0.867 | 0.885 | 0.875 | 0.875 |
-| **ens-r7-prob** (3 R7 seeds) | **0.890** | **0.873** | **0.881** | **0.875** | **0.891** | **0.884** | **0.878** |
+| ens-r7-prob (3 R7 seeds) | 0.890 | 0.873 | 0.881 | 0.875 | 0.891 | **0.884** | 0.878 |
+| R8 R7 + translation consistency | 0.886 | 0.869 | 0.884 | 0.878 | 0.889 | 0.879 | 0.880 |
+| **ens-r8-prob** (3 R8 seeds) | **0.890** | **0.877** | **0.889** | **0.883** | **0.896** | 0.883 | **0.883** |
+
+R8 (`src/train_tct.py`) = R7 + translation-consistency training: every NLLB copy is batched with its original
+document, and two extra losses (symmetric KL between the two predictions, weight 1.0; 1 − cosine between the two
+[CLS] vectors, weight 0.5) make the decision invariant to language and MT style. In-language eval: R8 0.921 vs
+R7 0.918 (3-seed mean); ens-r8 0.921 vs ens-r7 0.918. About 2h20m per seed on the RTX 4060.
 
 Paired bootstrap (`src/significance.py`, 2,000 resamples, seed-averaged; full table in `results/significance.md`):
 
@@ -128,6 +135,7 @@ Paired bootstrap (`src/significance.py`, 2,000 resamples, seed-averaged; full ta
 |---|---|---|---|---|---|
 | translate-train (R5b − R4b) | +3.8 *** | +1.4 (p=0.10) | +3.8 *** | +4.7 *** | +3.1 *** |
 | large + TT vs base (R7 − R1) | +6.2 *** | +5.7 *** | +4.8 *** | +6.2 *** | +6.9 *** |
+| translation consistency (R8 − R7) | +0.7 (p=0.04) | +1.1 (p=0.001) | +0.3 | +0.4 | +0.5 (p=0.11) |
 
 *** p < 0.001. Takeaways:
 - Translate-train transfers to Slavic languages it never saw (+3 to +5 F1), so it is not just matching the
@@ -138,6 +146,9 @@ Paired bootstrap (`src/significance.py`, 2,000 resamples, seed-averaged; full ta
   3-5 F1, compared with 8-12 F1 for the base model.
 - R7 (raw) vs R6 (debiased), 3 seeds each: no significant difference on 7 of 8 splits; R6 is better on Slovak M2M
   (+1.3, p=0.001). Raw text is at least as good as debiased text, not clearly better.
+- Translation consistency (R8 − R7) helps exactly where the MT-style confound was found: on text from the unseen
+  MT system (M2M: ru +1.1, p=0.001; sk +0.7, p=0.04), while on NLLB text, which both models trained on, it changes
+  nothing (sk +0.3, ru 0.0). It never hurts: in-language eval +0.3, unseen languages +0.3 to +0.5 (n.s.).
 
 ### Translate-train data size (R5b config, fraction of the 3,000+600 translated docs per language, 3 seeds)
 | translated data | eval | sk | ru | sk M2M | ru M2M | cs | uk | bg |

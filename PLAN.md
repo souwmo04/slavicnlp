@@ -80,13 +80,14 @@ surprise languages, because the official test set contains one.
 | 10 Jan | official scores, then fill in the results and analysis |
 | **13 Jan** | paper submission |
 
-## Five submission runs per language
-1. Ensemble: IMTL-large seeds 1-3 (+ chunk aggregation): the expected best
-2. IMTL-large single seed + intent fusion
-3. IMTL-base debiased
-4. Single-task XLM-R large debiased (isolates C2 on the test set)
-5. Single-task XLM-R base raw text (isolates C1 on the test set)
-Runs 3-5 are chosen so the official results double as ablations in the paper.
+## Five submission runs per language (final, 24 Dec; built by src/make_submission.py + package_submission.py)
+1. ens-r8: R8 (R7 + translation-consistency training) 3-seed ensemble, t=0.39 (primary)
+2. ens-r7: R7 3-seed ensemble, t=0.56 (run 1 − run 2 = the consistency loss on the test set)
+3. ens-r8r7: all 6 R7/R8 large models, t=0.36
+4. ens-r6: R6 (debiased + TT) 3-seed ensemble, t=0.47 (run 2 − run 4 = debiasing on the test set)
+5. r1-base: XLM-R base raw, no TT, t=0.06 (run 2 − run 5 = large + TT on the test set)
+Runs 2, 4 and 5 are chosen so the official results double as ablations in the paper.
+Test flag rates (ens-r8): EN 0.50, PL 0.56, SK 0.44, RU 0.20 (RU is low for every system).
 
 ## Paper outline (4 pages, ACL short)
 1. **Introduction**: the task; the "who vs. why" problem; contributions C1-C4.

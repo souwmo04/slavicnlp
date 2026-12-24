@@ -30,3 +30,11 @@
 | raw vs debiased, large (R7 vs R6) | ces (unseen) | +0.002 | [-0.006, +0.010] | 0.606 |
 | raw vs debiased, large (R7 vs R6) | ukr (unseen) | +0.005 | [-0.002, +0.013] | 0.148 |
 | raw vs debiased, large (R7 vs R6) | bul (unseen) | +0.004 | [-0.004, +0.012] | 0.389 |
+| translation consistency (R8 vs R7) | eval | +0.003 | [-0.003, +0.009] | 0.337 |
+| translation consistency (R8 vs R7) | slk (NLLB) | +0.003 | [-0.004, +0.009] | 0.429 |
+| translation consistency (R8 vs R7) | rus (NLLB) | -0.000 | [-0.007, +0.006] | 0.916 |
+| translation consistency (R8 vs R7) | slk (M2M) | +0.007 | [+0.000, +0.014] | 0.037 |
+| translation consistency (R8 vs R7) | rus (M2M) | +0.011 | [+0.004, +0.017] | 0.001 |
+| translation consistency (R8 vs R7) | ces (unseen) | +0.004 | [-0.003, +0.010] | 0.284 |
+| translation consistency (R8 vs R7) | ukr (unseen) | +0.004 | [-0.003, +0.011] | 0.258 |
+| translation consistency (R8 vs R7) | bul (unseen) | +0.005 | [-0.001, +0.012] | 0.112 |
