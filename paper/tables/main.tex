@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{l|c|cc|cc|ccc}
+\toprule
+ & \multicolumn{1}{c|}{original} & \multicolumn{2}{c|}{NLLB (seen MT)} & \multicolumn{2}{c|}{M2M100 (unseen MT)} & \multicolumn{3}{c}{unseen languages (NLLB)} \\
+System & EN+PL & sk NLLB & ru NLLB & sk M2M & ru M2M & cs & uk & bg \\
+\midrule
+TF-IDF + LogReg & 89.4 & 70.2 & 10.5 & 68.6 & 11.7 & 68.5 & 8.4 & 16.7 \\
+Qwen3.5-4B zero-shot & 74.1 & 55.2 & 51.6 & 57.6 & 50.7 & 54.9 & 50.5 & 53.1 \\
+\midrule
+XLM-R base & 92.0 & 83.1 & 79.6 & 81.5 & 81.0 & 83.7 & 81.3 & 80.5 \\
+\quad + manip. head + TT & 90.6 & 85.3 & 82.8 & 84.8 & 81.1 & 85.5 & 82.7 & 82.1 \\
+XLM-R large + manip. + TT (R7) & 91.8 & 88.4 & 86.9 & 87.7 & 86.7 & 88.5 & 87.5 & 87.5 \\
+\quad + translation consistency (R8) & 92.1 & 88.7 & 86.9 & 88.4 & 87.8 & 88.9 & 87.9 & 88.0 \\
+\midrule
+Ensemble R7 (3 seeds) & 91.8 & \textbf{89.0} & 87.3 & 88.1 & 87.5 & 89.1 & \textbf{88.4} & 87.8 \\
+Ensemble R8 (3 seeds) & \textbf{92.1} & 89.0 & \textbf{87.7} & \textbf{88.9} & \textbf{88.3} & \textbf{89.6} & 88.3 & \textbf{88.3} \\
+\bottomrule
+\end{tabular}}
+\caption{F1 of the disinformation class on our held-out evaluation set (2,520 documents) and its machine translations. Encoder rows are means over 3 seeds; thresholds are tuned on dev and frozen. TT = translate-train (NLLB Slovak/Russian copies of 3,000 training documents).}
+\label{tab:main}
+\end{table*}
