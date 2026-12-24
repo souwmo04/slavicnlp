@@ -80,7 +80,7 @@ def table_main():
     rows = [("TF-IDF + LogReg", single("tfidf"), "b"),
             ("Qwen3.5-4B zero-shot", llm(), "b"),
             ("XLM-R base", config("r1-xlmr-base")[0], "m"),
-            ("\\quad + manip. head + TT", config("r5b-imtl-deb-manip-tt")[0], "m"),
+            ("\\quad + debias. + manip. head + TT", config("r5b-imtl-deb-manip-tt")[0], "m"),
             ("XLM-R large + manip. + TT (R7)", config("r7-imtl-large-manip-rawtt")[0], "m"),
             ("\\quad + translation consistency (R8)", config("r8-tct-large-rawtt")[0], "m"),
             ("Ensemble R7 (3 seeds)", ensemble("ens-r7-prob"), "e"),
@@ -125,6 +125,45 @@ def table_sig():
     lines += [r"\bottomrule", r"\end{tabular}}",
               r"\caption{Paired bootstrap tests (2,000 resamples, averaged over 3 seeds per system). "
               r"$^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}", r"\label{tab:sig}", r"\end{table}"]
+    return "\n".join(lines)
+
+
+def table_ablation():
+    """Component ladder (each row adds one change) + TCT loss ablation. Columns are split-group means."""
+    groups = [("EN+PL", [0]), ("NLLB", [1, 2]), ("M2M", [3, 4]), ("unseen", [5, 6, 7])]
+
+    def cells(name):
+        if not any((RUNS / f"{name}-s{s}" / "unseen_results.json").exists() for s in SEEDS):
+            return ["--"] * len(groups), 0
+        m, _, n = config(name, [s for s in SEEDS if (RUNS / f"{name}-s{s}" / "unseen_results.json").exists()])
+        return [f"{m[idx].mean() * 100:.1f}" for _, idx in groups], n
+
+    ladder = [("XLM-R base, raw text", "r1-xlmr-base"),
+              ("+ debiasing + manip. head", "r4b-imtl-deb-manip"),
+              ("+ translate-train", "r5b-imtl-deb-manip-tt"),
+              ("$\\rightarrow$ XLM-R large", "r6-imtl-large-manip-tt"),
+              ("$\\rightarrow$ raw text (R7)", "r7-imtl-large-manip-rawtt"),
+              ("+ consistency (R8)", "r8-tct-large-rawtt")]
+    tct = [("R8: KL + cosine", "r8-tct-large-rawtt"),
+           ("KL only", "r8a-kl"),
+           ("cosine only", "r8b-cos"),
+           ("paired batches, no loss", "r8c-pair"),
+           ("no pairing (= R7)", "r7-imtl-large-manip-rawtt")]
+    lines = [r"\begin{table}[t]", r"\centering\small\setlength{\tabcolsep}{3.5pt}",
+             r"\begin{tabular}{lcccc}", r"\toprule",
+             "Configuration & " + " & ".join(g for g, _ in groups) + r" \\", r"\midrule",
+             r"\multicolumn{5}{l}{\textit{(a) cumulative changes}} \\"]
+    for label, name in ladder:
+        c, _ = cells(name)
+        lines.append(f"{label} & " + " & ".join(c) + r" \\")
+    lines += [r"\midrule", r"\multicolumn{5}{l}{\textit{(b) consistency loss (XLM-R large)}} \\"]
+    for label, name in tct:
+        c, _ = cells(name)
+        lines.append(f"{label} & " + " & ".join(c) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}",
+              r"\caption{Ablations (F1, mean of 3 seeds). NLLB, M2M and unseen are averages over sk/ru, sk/ru and "
+              r"cs/uk/bg (Table~\ref{tab:main}). In (a) each row changes one thing relative to the row above.}",
+              r"\label{tab:ablation}", r"\end{table}"]
     return "\n".join(lines)
 
 
@@ -205,7 +244,8 @@ def main():
     style()
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     (OUT / "tables").mkdir(parents=True, exist_ok=True)
-    for name, fn in (("main", table_main), ("significance", table_sig), ("test_runs", table_runs)):
+    for name, fn in (("main", table_main), ("significance", table_sig), ("test_runs", table_runs),
+                     ("ablation", table_ablation)):
         (OUT / "tables" / f"{name}.tex").write_text(fn() + "\n", encoding="utf-8")
     fig_datasize()
     fig_consistency()

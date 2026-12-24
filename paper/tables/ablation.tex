@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+Configuration & EN+PL & NLLB & M2M & unseen \\
+\midrule
+\multicolumn{5}{l}{\textit{(a) cumulative changes}} \\
+XLM-R base, raw text & 92.0 & 81.4 & 81.2 & 81.9 \\
++ debiasing + manip. head & 90.8 & 79.2 & 80.4 & 79.6 \\
++ translate-train & 90.6 & 84.1 & 83.0 & 83.4 \\
+$\rightarrow$ XLM-R large & 91.6 & 87.3 & 88.0 & 87.5 \\
+$\rightarrow$ raw text (R7) & 91.8 & 87.7 & 87.2 & 87.8 \\
++ consistency (R8) & 92.1 & 87.8 & 88.1 & 88.3 \\
+\midrule
+\multicolumn{5}{l}{\textit{(b) consistency loss (XLM-R large)}} \\
+R8: KL + cosine & 92.1 & 87.8 & 88.1 & 88.3 \\
+KL only & -- & -- & -- & -- \\
+cosine only & -- & -- & -- & -- \\
+paired batches, no loss & -- & -- & -- & -- \\
+no pairing (= R7) & 91.8 & 87.7 & 87.2 & 87.8 \\
+\bottomrule
+\end{tabular}
+\caption{Ablations (F1, mean of 3 seeds). NLLB, M2M and unseen are averages over sk/ru, sk/ru and cs/uk/bg (Table~\ref{tab:main}). In (a) each row changes one thing relative to the row above.}
+\label{tab:ablation}
+\end{table}
