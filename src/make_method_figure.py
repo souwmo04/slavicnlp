@@ -98,7 +98,7 @@ def main():
     arrow(ax, (26, 80.5), (40.5, 80.5))
     arrow(ax, (59.5, 80.5), (74, 80.5))
     put(ax, "news2", 84, 80.5, 0.034)
-    label(ax, 84, 74.2, "Translated copy\n(SK / RU / CS ...)")
+    label(ax, 84, 74.2, "Translated copy\n(SK / RU)")
 
     # ---------------- (b) consistency training ----------------
     panel(ax, 1, 9, 98, 55, "(b) Translation-consistency training (R8)", "#fff3ec", ORANGE)
